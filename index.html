@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULSA Victoria - Plataforma Interactiva de Talento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0f4f8;
+            color: #0f172a;
+            scroll-behavior: smooth;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .flashcard-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .flashcard-flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+
+        .lasalle-blue { color: #1e3a8a; }
+        .bg-lasalle-blue { background-color: #1e3a8a; }
+        .lasalle-red { color: #d11f2a; }
+
+        .progress-indicator {
+            transition: width 0.5s ease-in-out;
+        }
+
+        .tab-active {
+            border-bottom: 3px solid #1e3a8a;
+            color: #1e3a8a;
+        }
+
+        /* Checkbox custom style */
+        .check-box:checked + label {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Barra de Progreso Sticky -->
+    <div class="fixed top-0 left-0 w-full h-1.5 bg-gray-200 z-50">
+        <div id="mainProgress" class="h-full bg-lasalle-blue progress-indicator" style="width: 0%"></div>
+    </div>
+
+   <!-- Header con Logotipo Oficial -->
+    <header class="max-w-6xl mx-auto mt-8 mb-12 px-4">
+        <div class="glass-card rounded-3xl p-8 flex flex-col lg:flex-row items-center justify-between gap-8 border-b-4 border-blue-900">
+            <div class="flex items-center gap-8">
+                <!-- Logotipo ULSA Victoria Cargado -->
+                <div class="w-48 md:w-56 transition-transform hover:scale-105">
+                    <img src="Logo ULSA.png" alt="Logo Universidad La Salle Victoria" class="w-full h-auto object-contain">
+                </div>
+                <div class="hidden md:block h-16 w-px bg-gray-200"></div>
+                <div>
+                    <p class="text-gray-500 font-medium text-sm">Negocios Globales • II Semestre</p>
+                    <div class="mt-2 flex gap-2">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full uppercase tracking-wider">Mtro. PEMF</span>
+                        <span class="px-3 py-1 bg-red-100 text-red-700 text-[10px] font-bold rounded-full uppercase tracking-wider">Tema 2.10</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right flex flex-col items-end border-l-0 lg:border-l lg:pl-8 border-gray-200">
+                <span class="text-[10px] font-black uppercase text-gray-400 tracking-[0.2em] mb-1">Módulo Actual</span>
+                <p class="text-lg font-bold text-gray-800">Organización y gestión del talento humano</p>
+                <h2 class="text-2xl font-black lasalle-red italic">Planes de Carrera y Sucesión</h2>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pb-20 space-y-16">
+
+        <!-- Panel de Control del Estudiante -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-2 glass-card p-8 rounded-[2rem] bg-gradient-to-br from-white to-blue-50">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="p-3 bg-lasalle-blue rounded-xl text-white">
+                        <i data-lucide="target" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 italic">Objetivo de Aprendizaje</h3>
+                </div>
+                <p class="text-gray-600 leading-relaxed font-light italic">
+                    "Analizar los fundamentos estratégicos de los planes de carrera y sucesión como herramientas clave para la gestión del talento, la sostenibilidad organizacional y la ventaja competitiva."
+                </p>
+            </div>
+            <div class="glass-card p-8 rounded-[2rem] bg-white flex flex-col justify-center">
+                <div class="text-center">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Tu Progreso de Lectura</p>
+                    <div class="text-4xl font-black lasalle-blue mb-2" id="progressText">0%</div>
+                    <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                        <div id="circularProgress" class="bg-blue-600 h-full progress-indicator" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 1: Conceptualización con Interacción -->
+        <section id="sec-1" class="section-track space-y-8">
+            <div class="flex items-center gap-4">
+                <span class="w-12 h-12 flex items-center justify-center bg-blue-100 text-blue-600 rounded-full font-black text-xl">01</span>
+                <h2 class="text-3xl font-black text-gray-800 tracking-tight">Conceptualización Estratégica</h2>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Definición Interactiva -->
+                <div class="glass-card p-8 rounded-3xl relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition-transform">
+                        <i data-lucide="quote" class="w-24 h-24"></i>
+                    </div>
+                    <p class="text-xl text-gray-700 leading-relaxed font-medium mb-6 italic z-10 relative">
+                        "Un plan de carrera es un proceso sistemático mediante el cual se alinean las aspiraciones profesionales del colaborador con las necesidades estratégicas de la organización."
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                            <i data-lucide="user" class="w-5 h-5 text-gray-500"></i>
+                        </div>
+                        <span class="text-sm font-bold lasalle-blue">Michael Armstrong, 2014</span>
+                    </div>
+                </div>
+
+                <!-- Lista de Checklist para Engagement -->
+                <div class="space-y-4">
+                    <p class="text-sm font-bold text-gray-400 uppercase tracking-widest">Este proceso implica:</p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-colors cursor-pointer">
+                            <input type="checkbox" id="c1" class="check-box w-5 h-5 accent-blue-600" onchange="updateProgress()">
+                            <label for="c1" class="flex-grow font-semibold text-gray-700 flex items-center justify-between">
+                                Identificación de trayectorias <i data-lucide="map-pin" class="w-4 h-4 opacity-40"></i>
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-colors cursor-pointer">
+                            <input type="checkbox" id="c2" class="check-box w-5 h-5 accent-blue-600" onchange="updateProgress()">
+                            <label for="c2" class="flex-grow font-semibold text-gray-700 flex items-center justify-between">
+                                Desarrollo de competencias <i data-lucide="zap" class="w-4 h-4 opacity-40"></i>
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-colors cursor-pointer">
+                            <input type="checkbox" id="c3" class="check-box w-5 h-5 accent-blue-600" onchange="updateProgress()">
+                            <label for="c3" class="flex-grow font-semibold text-gray-700 flex items-center justify-between">
+                                Evaluación de potencial <i data-lucide="bar-chart" class="w-4 h-4 opacity-40"></i>
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:border-blue-200 transition-colors cursor-pointer">
+                            <input type="checkbox" id="c4" class="check-box w-5 h-5 accent-blue-600" onchange="updateProgress()">
+                            <label for="c4" class="flex-grow font-semibold text-gray-700 flex items-center justify-between">
+                                Asignación de experiencias <i data-lucide="briefcase" class="w-4 h-4 opacity-40"></i>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 2: Movilidad y Anclas (Expansión Dinámica) -->
+        <section id="sec-2" class="section-track space-y-8">
+             <div class="flex items-center gap-4">
+                <span class="w-12 h-12 flex items-center justify-center bg-red-100 text-red-600 rounded-full font-black text-xl">02</span>
+                <h2 class="text-3xl font-black text-gray-800 tracking-tight">Evolución y Movilidad</h2>
+            </div>
+
+            <div class="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100">
+                <div class="flex flex-wrap gap-4 mb-8">
+                    <button onclick="switchTab('tab-mov')" id="btn-mov" class="tab-btn px-6 py-2 font-bold text-sm tab-active transition-all">Tipos de Movilidad</button>
+                    <button onclick="switchTab('tab-anc')" id="btn-anc" class="tab-btn px-6 py-2 font-bold text-sm text-gray-400 hover:text-gray-600 transition-all">Anclas de Carrera</button>
+                </div>
+
+                <!-- Tab Movilidad -->
+                <div id="tab-mov" class="tab-content grid md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fadeIn">
+                    <div class="p-6 rounded-3xl bg-blue-50 border border-blue-100 text-center">
+                        <i data-lucide="arrow-up" class="w-8 h-8 mx-auto mb-4 text-blue-600"></i>
+                        <h4 class="font-bold mb-2">Vertical</h4>
+                        <p class="text-xs text-gray-500">Ascenso jerárquico tradicional.</p>
+                    </div>
+                    <div class="p-6 rounded-3xl bg-green-50 border border-green-100 text-center">
+                        <i data-lucide="arrow-right-left" class="w-8 h-8 mx-auto mb-4 text-green-600"></i>
+                        <h4 class="font-bold mb-2">Horizontal</h4>
+                        <p class="text-xs text-gray-500">Movilidad lateral funcional.</p>
+                    </div>
+                    <div class="p-6 rounded-3xl bg-purple-50 border border-purple-100 text-center">
+                        <i data-lucide="trending-up" class="w-8 h-8 mx-auto mb-4 text-purple-600"></i>
+                        <h4 class="font-bold mb-2">Diagonal</h4>
+                        <p class="text-xs text-gray-500">Cambio funcional con más responsabilidad.</p>
+                    </div>
+                    <div class="p-6 rounded-3xl bg-orange-50 border border-orange-100 text-center">
+                        <i data-lucide="layers" class="w-8 h-8 mx-auto mb-4 text-orange-600"></i>
+                        <h4 class="font-bold mb-2">Experiencial</h4>
+                        <p class="text-xs text-gray-500">Proyectos estratégicos clave.</p>
+                    </div>
+                </div>
+
+                <!-- Tab Anclas -->
+                <div id="tab-anc" class="tab-content hidden grid md:grid-cols-2 gap-8 animate-fadeIn">
+                    <div class="space-y-4">
+                        <h4 class="text-lg font-black lasalle-blue">Edgar Schein (1996)</h4>
+                        <p class="text-sm text-gray-600 italic leading-relaxed">
+                            "Las decisiones de carrera están influenciadas por las anclas de carrera: valores, motivaciones y autopercepciones."
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold border border-gray-200">Competencia técnica</span>
+                        <span class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold border border-gray-200">Seguridad/estabilidad</span>
+                        <span class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold border border-gray-200">Autonomía</span>
+                        <span class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold border border-gray-200">Creatividad emprendedora</span>
+                        <span class="px-4 py-2 bg-gray-100 rounded-xl text-xs font-bold border border-gray-200">Servicio/dedicación</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 3: Sucesión y Simulación 9-Box -->
+        <section id="sec-3" class="section-track space-y-8">
+            <div class="flex items-center gap-4">
+                <span class="w-12 h-12 flex items-center justify-center bg-yellow-100 text-yellow-600 rounded-full font-black text-xl">03</span>
+                <h2 class="text-3xl font-black text-gray-800 tracking-tight">Planeación de Sucesión</h2>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8 items-start">
+                <!-- Objetivos Flashcards -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flashcard h-48 perspective" onclick="this.classList.toggle('flashcard-flipped')">
+                        <div class="flashcard-inner relative w-full h-full">
+                            <div class="flashcard-front absolute w-full h-full bg-white border border-gray-100 flex flex-col items-center justify-center p-4 rounded-[2rem] shadow-sm">
+                                <i data-lucide="search-code" class="w-10 h-10 text-blue-500 mb-2"></i>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Objetivo</p>
+                                <span class="font-bold text-center text-xs">Identificación</span>
+                            </div>
+                            <div class="flashcard-back absolute w-full h-full bg-lasalle-blue text-white flex items-center justify-center p-6 text-center rounded-[2rem]">
+                                <p class="text-xs">Detectar talento con alto potencial de liderazgo.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard h-48 perspective" onclick="this.classList.toggle('flashcard-flipped')">
+                        <div class="flashcard-inner relative w-full h-full">
+                            <div class="flashcard-front absolute w-full h-full bg-white border border-gray-100 flex flex-col items-center justify-center p-4 rounded-[2rem] shadow-sm">
+                                <i data-lucide="shield" class="w-10 h-10 text-red-500 mb-2"></i>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Objetivo</p>
+                                <span class="font-bold text-center text-xs">Continuidad</span>
+                            </div>
+                            <div class="flashcard-back absolute w-full h-full bg-red-500 text-white flex items-center justify-center p-6 text-center rounded-[2rem]">
+                                <p class="text-xs">Garantizar la operatividad ante salidas inesperadas.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard h-48 perspective" onclick="this.classList.toggle('flashcard-flipped')">
+                        <div class="flashcard-inner relative w-full h-full">
+                            <div class="flashcard-front absolute w-full h-full bg-white border border-gray-100 flex flex-col items-center justify-center p-4 rounded-[2rem] shadow-sm">
+                                <i data-lucide="lightbulb" class="w-10 h-10 text-yellow-500 mb-2"></i>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Objetivo</p>
+                                <span class="font-bold text-center text-xs">Conocimiento</span>
+                            </div>
+                            <div class="flashcard-back absolute w-full h-full bg-yellow-600 text-white flex items-center justify-center p-6 text-center rounded-[2rem]">
+                                <p class="text-xs">Preservar el conocimiento crítico de la empresa.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flashcard h-48 perspective" onclick="this.classList.toggle('flashcard-flipped')">
+                        <div class="flashcard-inner relative w-full h-full">
+                            <div class="flashcard-front absolute w-full h-full bg-white border border-gray-100 flex flex-col items-center justify-center p-4 rounded-[2rem] shadow-sm">
+                                <i data-lucide="users" class="w-10 h-10 text-green-500 mb-2"></i>
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Objetivo</p>
+                                <span class="font-bold text-center text-xs">Preparación</span>
+                            </div>
+                            <div class="flashcard-back absolute w-full h-full bg-green-700 text-white flex items-center justify-center p-6 text-center rounded-[2rem]">
+                                <p class="text-xs">Formar a los futuros directores con tiempo.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulación 9-Box Mini -->
+                <div class="glass-card p-8 rounded-[2.5rem] bg-gray-900 text-white">
+                    <h4 class="text-xl font-bold mb-6 flex items-center gap-2">
+                        <i data-lucide="grid" class="text-blue-400"></i>
+                        Simulador de Matriz 9-Box
+                    </h4>
+                    <p class="text-xs text-gray-400 mb-8 italic">Desliza para ver la clasificación según Aguinis (2019).</p>
+                    
+                    <div class="space-y-6">
+                        <div>
+                            <label class="text-xs font-bold uppercase tracking-tighter text-gray-500 block mb-2">Desempeño Actual</label>
+                            <input type="range" min="1" max="3" value="2" id="rangeDes" class="w-full accent-blue-500" oninput="simulate9box()">
+                            <div class="flex justify-between text-[10px] mt-1 font-bold">
+                                <span>BAJO</span>
+                                <span>MEDIO</span>
+                                <span>ALTO</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold uppercase tracking-tighter text-gray-500 block mb-2">Potencial Futuro</label>
+                            <input type="range" min="1" max="3" value="2" id="rangePot" class="w-full accent-red-500" oninput="simulate9box()">
+                            <div class="flex justify-between text-[10px] mt-1 font-bold">
+                                <span>BAJO</span>
+                                <span>MEDIO</span>
+                                <span>ALTO</span>
+                            </div>
+                        </div>
+
+                        <div id="simResult" class="mt-8 p-6 bg-white/5 border border-white/10 rounded-2xl text-center transition-all duration-500">
+                            <p class="text-[10px] font-bold text-blue-400 uppercase tracking-widest mb-1">Clasificación del Colaborador</p>
+                            <h5 id="boxTitle" class="text-2xl font-black">Futuro Líder</h5>
+                            <p id="boxDesc" class="text-sm text-gray-400 mt-2">Candidato ideal para plan de sucesión inmediata.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección 4: El Quiz del Estudiante (Máximo Engagement) -->
+        <section id="sec-quiz" class="section-track space-y-8">
+            <div class="bg-gradient-to-r from-blue-900 to-blue-800 rounded-[3rem] p-12 text-white shadow-2xl">
+                <div class="max-w-3xl mx-auto">
+                    <div class="text-center mb-10">
+                        <i data-lucide="award" class="w-16 h-16 mx-auto mb-4 text-yellow-400"></i>
+                        <h2 class="text-3xl font-black mb-2 italic">¿Estás listo para el éxito global?</h2>
+                        <p class="text-blue-200 font-light">Pon a prueba tus conocimientos antes de cerrar la sesión.</p>
+                    </div>
+
+                    <div id="quizContainer" class="bg-white/10 p-8 rounded-3xl border border-white/10 backdrop-blur-sm">
+                        <div id="q1">
+                            <h4 class="text-xl font-bold mb-6 italic">1. Según Michael Armstrong, ¿con qué se alinean las aspiraciones del colaborador en un plan de carrera?</h4>
+                            <div class="space-y-3">
+                                <button onclick="checkAnswer(1, false)" class="w-full text-left p-4 rounded-2xl bg-white/5 hover:bg-white/20 border border-white/10 transition-all font-medium">A) Exclusivamente con el salario deseado.</button>
+                                <button onclick="checkAnswer(1, true)" class="w-full text-left p-4 rounded-2xl bg-white/5 hover:bg-white/20 border border-white/10 transition-all font-medium">B) Con las necesidades estratégicas de la organización.</button>
+                                <button onclick="checkAnswer(1, false)" class="w-full text-left p-4 rounded-2xl bg-white/5 hover:bg-white/20 border border-white/10 transition-all font-medium">C) Con los planes de sus competidores directos.</button>
+                            </div>
+                        </div>
+                        <div id="qSuccess" class="hidden text-center animate-bounce">
+                            <i data-lucide="check-circle" class="w-16 h-16 text-green-400 mx-auto mb-4"></i>
+                            <h4 class="text-2xl font-black">¡Excelente, Líder Salle!</h4>
+                            <p class="text-blue-100">Has dominado los conceptos fundamentales.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer Bibliográfico -->
+        <footer class="pt-16 border-t border-gray-200">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div class="space-y-6">
+                    <h3 class="text-xs font-black text-gray-400 uppercase tracking-[0.3em]">Fuentes de Consulta</h3>
+                    <div class="space-y-4 text-[11px] text-gray-500 italic leading-snug">
+                        <p>Aguinis, H. (2019). Performance management (4th ed.). Chicago Business Press.</p>
+                        <p>Armstrong, M. (2014). Armstrong’s handbook of human resource management practice (13th ed.). Kogan Page.</p>
+                        <p>Barney, J. (1991). Firm resources and sustained competitive advantage. Journal of Management, 17(1), 99–120.</p>
+                        <p>Rothwell, W. J. (2016). Effective succession planning (5th ed.). AMACOM.</p>
+                        <p>Schein, E. H. (1996). Career anchors revisited: Academy of Management Executive, 10(4), 80–88.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center md:items-end justify-end">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-right text-[10px] font-bold lasalle-blue uppercase">Mtro. Pedro Elías Martínez</span>
+                        <div class="w-12 h-12 bg-lasalle-blue flex items-center justify-center rounded-xl text-white">
+                            <i data-lucide="graduation-cap"></i>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">&copy; 2026 • Organización y gestión del talento humano</p>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Inicializar Iconos
+        lucide.createIcons();
+
+        // Control de Tabs
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('tab-active', 'lasalle-blue'));
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('btn-' + tabId.split('-')[1]);
+            activeBtn.classList.add('tab-active');
+        }
+
+        // Simulación 9-Box
+        function simulate9box() {
+            const des = parseInt(document.getElementById('rangeDes').value);
+            const pot = parseInt(document.getElementById('rangePot').value);
+            const title = document.getElementById('boxTitle');
+            const desc = document.getElementById('boxDesc');
+            const container = document.getElementById('simResult');
+
+            if (des === 3 && pot === 3) {
+                title.innerText = "Estrella (Top Talent)";
+                desc.innerText = "Preparado para sucesión inmediata a niveles directivos.";
+                container.style.borderColor = "#34d399";
+            } else if (des >= 2 && pot >= 2) {
+                title.innerText = "Futuro Líder";
+                desc.innerText = "Desempeño consistente con alto potencial de crecimiento.";
+                container.style.borderColor = "#60a5fa";
+            } else if (des === 3 && pot === 1) {
+                title.innerText = "Profesional Clave";
+                desc.innerText = "Experto en su área, pero con bajo interés/potencial directivo.";
+                container.style.borderColor = "#fbbf24";
+            } else {
+                title.innerText = "Colaborador en Desarrollo";
+                desc.innerText = "Requiere planes de capacitación y mentoring urgentes.";
+                container.style.borderColor = "#f87171";
+            }
+        }
+
+        // Seguimiento de Progreso
+        function updateProgress() {
+            const checks = document.querySelectorAll('.check-box:checked').length;
+            const total = document.querySelectorAll('.check-box').length;
+            const percent = Math.round((checks / total) * 100);
+            
+            document.getElementById('progressText').innerText = percent + "%";
+            document.getElementById('circularProgress').style.width = percent + "%";
+            document.getElementById('mainProgress').style.width = percent + "%";
+
+            if (percent === 100) {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // Quiz Logic
+        function checkAnswer(qNum, correct) {
+            if (correct) {
+                document.getElementById('q1').classList.add('hidden');
+                document.getElementById('qSuccess').classList.remove('hidden');
+                confetti({
+                    particleCount: 150,
+                    spread: 100,
+                    origin: { y: 0.8 }
+                });
+            } else {
+                const btn = event.target;
+                btn.classList.add('bg-red-500/20', 'border-red-500');
+                btn.innerText = "Intenta de nuevo...";
+                setTimeout(() => {
+                    btn.classList.remove('bg-red-500/20', 'border-red-500');
+                    btn.innerText = qNum === 1 ? "A) Exclusivamente con el salario deseado." : "C) Con los planes de sus competidores directos.";
+                }, 1000);
+            }
+        }
+
+        // Scroll progress
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            // Solo actualizamos la barra superior si no depende de los checks
+            // document.getElementById("mainProgress").style.width = scrolled + "%";
+        };
+        
+        // Inicializar simulación
+        simulate9box();
+    </script>
+</body>
+</html>
